@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://halfred.example.invalid/contracts/approval-decision.schema.json",
+  "title": "Décision d'approbation Halfred — enregistrement serveur, version 0",
+  "description": "L'identité du décideur provient de la session vérifiée par le serveur, jamais d'un champ libre soumis par l'agent.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "decision_id",
+    "proposal_id",
+    "approver_id",
+    "decision",
+    "reviewed_payload_sha256",
+    "decided_at"
+  ],
+  "properties": {
+    "schema_version": { "const": "0.1" },
+    "decision_id": { "type": "string", "format": "uuid" },
+    "proposal_id": { "type": "string", "format": "uuid" },
+    "approver_id": { "type": "string", "minLength": 1 },
+    "decision": { "enum": ["approve", "reject"] },
+    "reviewed_payload_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "decided_at": { "type": "string", "format": "date-time" },
+    "reason": { "type": "string", "maxLength": 2000 }
+  }
+}

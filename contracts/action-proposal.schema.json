@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://halfred.example.invalid/contracts/action-proposal.schema.json",
+  "title": "Proposition d'action Halfred — enveloppe serveur, version 0",
+  "description": "Contrat de préparation, non activé. Le service construit cette enveloppe et valide action_payload avec un schéma propre à action_type.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "proposal_id",
+    "tenant_id",
+    "initiator_id",
+    "action_type",
+    "risk_level",
+    "resource_ref",
+    "action_payload",
+    "payload_sha256",
+    "source_refs",
+    "created_at",
+    "expires_at",
+    "policy_version",
+    "idempotency_key",
+    "status"
+  ],
+  "properties": {
+    "schema_version": { "const": "0.1" },
+    "proposal_id": { "type": "string", "format": "uuid" },
+    "tenant_id": { "type": "string", "minLength": 1 },
+    "initiator_id": { "type": "string", "minLength": 1 },
+    "action_type": { "type": "string", "minLength": 1 },
+    "risk_level": { "type": "integer", "minimum": 0, "maximum": 3 },
+    "resource_ref": { "type": "string", "minLength": 1 },
+    "action_payload": { "type": "object" },
+    "payload_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "source_refs": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "created_at": { "type": "string", "format": "date-time" },
+    "expires_at": { "type": "string", "format": "date-time" },
+    "policy_version": { "type": "string", "minLength": 1 },
+    "idempotency_key": { "type": "string", "minLength": 1 },
+    "status": { "const": "pending_approval" }
+  }
+}

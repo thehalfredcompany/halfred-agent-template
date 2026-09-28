@@ -1,0 +1,68 @@
+# Configuration Hermes Agent — template local hermétique
+# Copié par setup.sh vers .runtime/hermes/config.yaml (monté dans `/opt/data`).
+# Remplacer __CLE_API_GATEWAY__ par une clé aléatoire : openssl rand -hex 24
+# Modèle servi par Ollama local. Aucun provider cloud configuré.
+
+model:
+  default: "qwen3:4b-instruct-2507-q4_K_M"
+  provider: "ollama"                      # alias du provider "custom" (endpoint OpenAI-compatible)
+  base_url: "http://ollama:11434/v1"
+  api_key: "ollama-local"                 # Ollama n'authentifie pas ; le SDK exige une valeur non vide
+  context_length: 65536                   # aligné sur `OLLAMA_CONTEXT_LENGTH`, KV q4_0 + flash attention
+
+providers:
+  ollama-local:
+    request_timeout_seconds: 300          # démarrage à froid du modèle (chargement VRAM/RAM)
+
+# Tâches auxiliaires (compression de contexte, résumé de sessions) : tout sur
+# l'endpoint local. Jamais OpenRouter/Nous Portal — contrainte hermétique.
+auxiliary:
+  vision:
+    provider: "main"
+    model: ""
+  web_extract:
+    provider: "main"
+    model: ""
+  session_search:
+    provider: "main"
+    model: ""
+
+compression:
+  enabled: true
+  threshold: 0.50
+
+memory:
+  memory_enabled: true                    # mémoire locale dans le runtime de cette instance
+  user_profile_enabled: true
+
+stt:
+  enabled: false                          # pas de vocal ; évite l'install lazy de faster-whisper
+
+agent:
+  max_turns: 10                           # boucle courte : modèle 4B + usage rédactionnel
+  verbose: false
+
+# Toolsets par plateforme.
+# api_server = ce que voient les employés via Open WebUI. Le CONTEXTE métier
+# (client, devis, catalogue, mails) est injecté par le RAG natif d'Open WebUI,
+# pas par un tool donné au modèle. On ne donne AUCUN tool web/file/terminal au
+# modèle : un mail client collé peut contenir une injection de prompt.
+# Ne jamais élargir api_server à [terminal, file, web].
+# cli = accès complet pour l'administrateur en local.
+platform_toolsets:
+  cli: [hermes-cli]
+  api_server: [skills, todo, memory]
+
+platforms:
+  api_server:
+    enabled: true
+    extra:
+      key: "__CLE_API_GATEWAY__"
+      host: "0.0.0.0"   # bind interne au conteneur (joignable par open-webui
+                        # sur net_internal). Port NON publié + réseau sans
+                        # egress => pas une exposition LAN.
+      port: 8642
+      model_name: "agent-local"
+
+display:
+  compact: true

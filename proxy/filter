@@ -1,0 +1,19 @@
+^registry\.ollama\.ai$
+\.ollama\.ai$
+^ollama\.com$
+# Blobs du registre Ollama, servis depuis le compte Cloudflare R2 d'Ollama
+# (constaté le 2026-09-28 : sans cette ligne, `ollama pull` échoue en "Filtered").
+# Hôte exact du compte, pas *.r2.cloudflarestorage.com : ce joker ouvrirait
+# n'importe quel bucket R2, donc un canal d'exfiltration.
+^dd20bb891979d25aebc8bec07b2b3bbc\.r2\.cloudflarestorage\.com$
+# huggingface.co et ses sous-domaines (ex. cdn-lfs.huggingface.co) — regex ancrée
+^([a-z0-9-]+\.)?huggingface\.co$
+# hf.co : CDN/Xet où HF sert les fichiers modèles (ex. us.aws.cdn.hf.co,
+# cas-bridge.xethub.hf.co). Sous-domaines multi-labels -> point autorisé. Ancrée.
+^([a-z0-9.-]+\.)?hf\.co$
+# DuckDuckGo (web search Open WebUI) — confirmer les domaines exacts au 1er run
+^duckduckgo\.com$
+^html\.duckduckgo\.com$
+^lite\.duckduckgo\.com$
+^links\.duckduckgo\.com$
+# domaine(s) fournisseur client (web search) — à ajouter par client
