@@ -4,3 +4,12 @@ __pycache__/
 .env
 .runtime/
 *.log
+
+# OS junk and local secrets: never committed
+.DS_Store
+Thumbs.db
+.env.*
+!.env.example
+!.env.exemple
+*.key
+*.pem
